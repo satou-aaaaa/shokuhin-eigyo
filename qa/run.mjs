@@ -43,7 +43,7 @@ function resolve(P) {
     case "shikaku": return /調理師|製菓衛生師|栄養士|講習会を受けた/.test(q) && !/資格も講習会もない/.test(q) ? "なれる" : "なれない";
     case "nezumi": return /その記録は/.test(q) ? "1年間" : "1年に2回以上";
     case "kekkaku": { const t = q.match(/から(.+?)たった/)[1], m = /年/.test(t) ? (/(\d+)年/.test(t) ? +t.match(/(\d+)年/)[1] * 12 : 0) + (/(\d+)か月/.test(t) ? +t.match(/(\d+)か月/)[1] : 0) : +t.match(/(\d+)か月/)[1]; return m < 24 ? "与えないことができる" : "この理由では断れない"; }
-    case "kenshoku": { const n = num(q, /(\d+)食/); return n >= (/1日に/.test(q) ? 750 : 300) ? "原材料と調理済みの食品を保存する" : "この基準では、保存は求められない"; }
+    case "kenshoku": { const m = q.match(/1回に(\d+)食、1日に合わせて(\d+)食/); return +m[1] >= 300 || +m[2] >= 750 ? "原材料と調理済みの食品を保存する" : "この基準では、保存は求められない"; }
     case "keikaku": return DUTYTXT.find((d) => P.opts.includes(d)) || null;
     default: return FIX[P.kind];
   }
