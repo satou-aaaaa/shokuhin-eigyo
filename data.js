@@ -26,10 +26,10 @@
 
   // 2段目「これは、どの決まり？」の5つ
   const GROUPS = {
-    teido: { name: "許可か届出か", sub: "許可・届出・どちらもいらない" },
-    tetsuzuki: { name: "手続き", sub: "だれに・いつ・引き継ぎ・変更" },
-    kikan: { name: "期間と回数", sub: "5年・年1回・年2回・300食" },
-    hito: { name: "人のきまり", sub: "食品衛生責任者・ふぐ" },
+    teido: { name: "許可か届出か", sub: "3つの分かれ方" },
+    tetsuzuki: { name: "手続き", sub: "窓口・時期・引き継ぎ・変更" },
+    kikan: { name: "期間と回数", sub: "年数・回数・食数" },
+    hito: { name: "人のきまり", sub: "人の資格と役目" },
     eisei: { name: "衛生管理", sub: "計画・記録・体調" },
   };
   const GRP_WHY = {
@@ -174,7 +174,7 @@
   K("keikaku", 2, "eisei", "eisei", "計画・記録・見直し", "衛生管理は、計画・記録・見直しの流れです。", "営業者は、衛生管理計画を作って周知し、実施を記録して保存し、効果を調べて見直します。",
     "営業者は、衛生管理計画の作成と周知、手順書の作成、記録と保存、効果の検証と見直しをします（施行規則 第66条の2）。", ["r662", "f51"],
     (R, lv) => { const w = ri(R, 0, 3), d = ri(R, 0, 3), ans = DUTY[d][0], o = choose(R, lv, ans, NODUTY);
-      return { q: `${WHO[w]}の店で、衛生管理について営業者が決まりで行うことは、どれ？`, opts: o, ans, v: `${d}.${w}:${o.join(".")}`, a: { d } }; });
+      return { q: `${WHO[w]}の店で、営業者が決まりで行うことは、どれ？`, opts: o, ans, v: `${d}.${w}:${o.join(".")}`, a: { d } }; });
 
   const BY = Object.fromEntries(KINDS.map((k) => [k.id, k]));
   const kindsOf = (lv) => KINDS.filter((k) => k.lv === lv).map((k) => k.id);

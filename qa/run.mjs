@@ -91,6 +91,8 @@ function resolve(P) {
     check("実在の会社・「違法です」「訴え」などの言い切りや助言を出さない", !/株式会社|訴え|違法です|弁護士|得をする|もらわないと損|必ず許可/.test(all.join()));
     check("条例・酒税法・保健所ごとの運用を答えにしない（このゲームの外）", !/条例|酒税|運用/.test(all.join())); }
   const sb = Object.keys(G.GROUPS).filter((g) => /第\d+条/.test(G.GROUPS[g].name + G.GROUPS[g].sub));
+  { const leak = []; for (const k of G.KINDS) { const g = G.GROUPS[k.grp], words = [g.name, ...g.sub.split("・")].filter((w) => [...w].length >= 2); for (let s = 0; s < 200; s++) { const P = G.make(`${k.id}|lk${s}`), hit = words.find((w) => P.q.includes(w)); if (hit) { leak.push(`${k.id}:${hit}`); break; } } }
+    check("場面の文に、2段目の答え（決まりの名前・ことば）が入っていない（読めば2段目が分かってしまう）", leak.length === 0, leak.join(",")); }
   check("2段目の決まりは5つ（許可か届出か・手続き・期間と回数・人のきまり・衛生管理）で、選び肢に条の番号を書かない", Object.keys(G.GROUPS).join() === "teido,tetsuzuki,kikan,hito,eisei" && sb.length === 0, sb.join());
 }
 {
@@ -153,7 +155,7 @@ await new Promise((r) => server.once("listening", r));
 const url = `http://127.0.0.1:${server.address().port}/`;
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 const errors = [];
-const TODAY = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+const TODAY = process.env.QA_DATE || new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); // QA_DATE=2026-12-31 のように日を決めて、今日の問題でだけ落ちた QA を手元で再現できる
 // 0時をまたぐ実行でも、検査の「今日」とページの「今日」がずれないよう、どの context も始めに決めた今日の昼で時計を止める（shared-workflows incidents/2026-12-01-qa-midnight-crossing.md）
 const unpinnedBrowser = Object.create(browser);
 { const nc = browser.newContext.bind(browser); unpinnedBrowser.newContext = nc; browser.newContext = async (o) => { const c = await nc(o); await c.clock.setFixedTime(new Date(TODAY + "T03:00:00Z")); return c; }; }
